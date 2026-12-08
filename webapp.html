@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Broncos Tic-Tac-Toe</title>
+  <style>
+    :root { color-scheme: dark; --background: #00152b; --panel: rgba(0, 34, 68, .95); --panel-light: #12385e; --text: #ffffff; --muted: #d7e5f2; --accent: #fb4f14; --accent-dark: #d83b08; --x-color: #fb4f14; --o-color: #ffffff; }
+    * { box-sizing: border-box; }
+    body { align-items: center; background: linear-gradient(rgba(0, 34, 68, .84), rgba(0, 21, 43, .94)), url("css/broncos.jpg") center / cover fixed; color: var(--text); display: flex; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; justify-content: center; margin: 0; min-height: 100vh; padding: 24px; }
+    .game { background: var(--panel); border: 3px solid var(--accent); border-radius: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); max-width: 560px; padding: clamp(24px, 5vw, 48px); text-align: center; width: 100%; }
+    h1 { color: var(--accent); font-size: clamp(2rem, 6vw, 3.5rem); margin: 0 0 8px; text-shadow: 2px 2px 0 #00152b; }
+    .subtitle { color: var(--muted); margin: 0 0 28px; }
+    .scoreboard { align-items: center; background: rgba(0, 15, 35, .78); border-radius: 16px; display: flex; justify-content: space-around; margin-bottom: 24px; padding: 18px; }
+    .score { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+    .score-label { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+    .divider { color: var(--muted); font-weight: 700; }
+    .x-score { color: var(--x-color); } .o-score { color: var(--o-color); }
+    .board { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); margin: 20px auto; max-width: 360px; }
+    .cell { aspect-ratio: 1; background: var(--panel-light); border: 2px solid transparent; border-radius: 14px; color: var(--text); cursor: pointer; font-size: clamp(3rem, 14vw, 5rem); font-weight: 800; line-height: 1; padding: 0; transition: transform .2s, background .2s, border-color .2s; }
+    .cell:hover:not(:disabled), .cell:focus-visible { background: #4b5563; border-color: var(--accent); outline: none; transform: translateY(-2px); }
+    .cell:disabled { cursor: default; } .cell.x { color: var(--x-color); } .cell.o { color: var(--o-color); }
+    .status { background: rgba(0, 15, 35, .78); border-radius: 16px; color: var(--accent); font-size: 1.2rem; font-weight: 800; min-height: 60px; padding: 18px; }
+    #reset { background: var(--accent-dark); border: 0; border-radius: 12px; color: var(--text); cursor: pointer; font: inherit; font-weight: 700; margin-top: 22px; padding: 12px 24px; }
+    #reset:hover, #reset:focus-visible { background: var(--accent); outline: none; }
+    @media (max-width: 440px) { .board { gap: 7px; } .cell { border-radius: 10px; } }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <h1>🐴 Broncos Tic-Tac-Toe</h1>
+    <p class="subtitle">Welcome to the Mile High matchup! You are X.</p>
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div><div class="score x-score" id="player-score">0</div><div class="score-label">You (X)</div></div>
+      <div class="divider">to</div>
+      <div><div class="score o-score" id="computer-score">0</div><div class="score-label">Computer (O)</div></div>
+    </section>
+    <div class="board" id="board" aria-label="Tic-Tac-Toe board">
+      <button class="cell" data-index="0" aria-label="Top left"></button><button class="cell" data-index="1" aria-label="Top middle"></button><button class="cell" data-index="2" aria-label="Top right"></button>
+      <button class="cell" data-index="3" aria-label="Middle left"></button><button class="cell" data-index="4" aria-label="Center"></button><button class="cell" data-index="5" aria-label="Middle right"></button>
+      <button class="cell" data-index="6" aria-label="Bottom left"></button><button class="cell" data-index="7" aria-label="Bottom middle"></button><button class="cell" data-index="8" aria-label="Bottom right"></button>
+    </div>
+    <div class="status" id="status" aria-live="polite">Your turn — choose a square.</div>
+    <button id="reset" type="button">New game</button>
+  </main>
+  <script>
+    const winningLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    const cells = [...document.querySelectorAll('.cell')];
+    const statusElement = document.getElementById('status');
+    const playerScoreElement = document.getElementById('player-score');
+    const computerScoreElement = document.getElementById('computer-score');
+    let board = Array(9).fill('');
+    let playerScore = 0;
+    let computerScore = 0;
+    let gameOver = false;
+    let computerThinking = false;
+    let roundId = 0;
+
+    function getWinner(currentBoard) {
+      for (const [a, b, c] of winningLines) {
+        if (currentBoard[a] && currentBoard[a] === currentBoard[b] && currentBoard[a] === currentBoard[c]) return currentBoard[a];
+      }
+      return currentBoard.includes('') ? null : 'draw';
+    }
+
+    function updateBoard() {
+      cells.forEach((cell, index) => {
+        cell.textContent = board[index];
+        cell.className = `cell ${board[index].toLowerCase()}`;
+        cell.disabled = Boolean(board[index]) || gameOver;
+      });
+    }
+
+    function finishRound(winner) {
+      if (winner === 'X') { playerScore++; statusElement.textContent = 'You win! 🎉 Press New game to play again.'; }
+      else if (winner === 'O') { computerScore++; statusElement.textContent = 'The computer wins this round. Press New game to try again.'; }
+      else statusElement.textContent = "It's a draw! Press New game to play again.";
+      playerScoreElement.textContent = playerScore;
+      computerScoreElement.textContent = computerScore;
+      gameOver = true;
+      updateBoard();
+    }
+
+    function computerMove() {
+      const openCells = board.reduce((open, value, index) => { if (!value) open.push(index); return open; }, []);
+      if (openCells.length) board[openCells[Math.floor(Math.random() * openCells.length)]] = 'O';
+    }
+
+    function play(index) {
+      if (gameOver || computerThinking || board[index]) return;
+      board[index] = 'X';
+      updateBoard();
+      let winner = getWinner(board);
+      if (winner) return finishRound(winner);
+      computerThinking = true;
+      const currentRound = roundId;
+      statusElement.textContent = 'The computer is thinking…';
+      setTimeout(() => {
+        if (gameOver || currentRound !== roundId) return;
+        computerThinking = false;
+        computerMove();
+        updateBoard();
+        winner = getWinner(board);
+        if (winner) finishRound(winner);
+        else statusElement.textContent = 'Your turn — choose a square.';
+      }, 350);
+    }
+
+    function resetGame() {
+      board = Array(9).fill('');
+      gameOver = false;
+      computerThinking = false;
+      roundId++;
+      statusElement.textContent = 'Your turn — choose a square.';
+      updateBoard();
+    }
+
+    cells.forEach((cell) => cell.addEventListener('click', () => play(Number(cell.dataset.index))));
+    document.getElementById('reset').addEventListener('click', resetGame);
+    updateBoard();
+  </script>
+</body>
+</html>

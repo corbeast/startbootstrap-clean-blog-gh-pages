@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A Denver Broncos fan page featuring team history, video, and a Tic-Tac-Toe game.">
+    <title>Denver Broncos | Broncos Country</title>
+    <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Main navigation">
+            <a class="brand" href="fromscratch.html">Broncos Country</a>
+            <div class="nav-links">
+                <a href="#championships">Championships</a>
+                <a href="#video">Highlights</a>
+                <a href="#dashboard">Dashboard</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero container">
+            <div class="hero-copy">
+                <p class="eyebrow">Mile High Football</p>
+                <h1>Denver Broncos Football</h1>
+                <p class="hero-text">A fan-made home for Broncos history, highlights, and a little friendly competition.</p>
+                <a href="webapp.html" class="button">Play Tic-Tac-Toe <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-image-wrap">
+                <img src="css/bo nix.jpg" alt="Denver Broncos football player" class="hero-image">
+            </div>
+        </section>
+
+        <section class="content-section container" id="championships">
+            <div class="section-heading">
+                <p class="eyebrow">A proud tradition</p>
+                <h2>Super Bowl Champions</h2>
+            </div>
+            <div class="championships">
+                <article class="championship-card"><span>XXXII</span><strong>1997</strong><small>Super Bowl champions</small></article>
+                <article class="championship-card"><span>XXXIII</span><strong>1998</strong><small>Back-to-back champions</small></article>
+                <article class="championship-card"><span>50</span><strong>2015</strong><small>Super Bowl champions</small></article>
+            </div>
+        </section>
+
+        <section class="content-section container" id="video">
+            <div class="section-heading">
+                <p class="eyebrow">Watch the action</p>
+                <h2>Broncos Highlights</h2>
+            </div>
+            <div class="video-frame">
+                <iframe src="https://www.youtube.com/embed/mke9DsXNpIc" title="Denver Broncos video" allowfullscreen></iframe>
+            </div>
+        </section>
+
+        <section class="content-section container" id="dashboard">
+            <div class="section-heading">
+                <p class="eyebrow">Explore the numbers</p>
+                <h2>Team Dashboard</h2>
+            </div>
+            <div class="tableauPlaceholder" id="viz1796766327254" aria-label="Denver Broncos dashboard" style="position: relative">
+                <noscript><a href="#"><img alt="Denver Broncos dashboard" src="https://public.tableau.com/static/images/Ta/Tableauintro_17938312425890/AverageSalesbyCategory/1_rss.png"></a></noscript>
+                <object class="tableauViz" style="display:none;">
+                    <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                    <param name="embed_code_version" value="3">
+                    <param name="site_root" value="">
+                    <param name="name" value="Tableauintro_17938312425890/AverageSalesbyCategory">
+                    <param name="tabs" value="no">
+                    <param name="toolbar" value="yes">
+                    <param name="static_image" value="https://public.tableau.com/static/images/Ta/Tableauintro_17938312425890/AverageSalesbyCategory/1.png">
+                    <param name="animate_transition" value="yes">
+                    <param name="display_static_image" value="yes">
+                    <param name="display_spinner" value="yes">
+                    <param name="display_overlay" value="yes">
+                    <param name="display_count" value="yes">
+                    <param name="language" value="en-US">
+                </object>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Built with pride in Broncos Country.</p>
+    </footer>
+
+    <script>
+        const divElement = document.getElementById('viz1796766327254');
+        const vizElement = divElement.getElementsByTagName('object')[0];
+        vizElement.style.width = '100%';
+        vizElement.style.height = (divElement.offsetWidth * 0.75) + 'px';
+        const scriptElement = document.createElement('script');
+        scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+        vizElement.parentNode.insertBefore(scriptElement, vizElement);
+    </script>
+</body>
+</html>
